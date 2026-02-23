@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Employee Management System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #ffe6f2;
+            margin: 0;
+        }
+
+        header {
+            background-color: #ff4da6;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+        }
+
+        .container {
+            width: 670px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #ff4da6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e60073;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 10px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            border: 1px solid gray;
+            text-align: center;
+        }
+
+        th {
+            background-color: #ffb3d9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout-btn {
+            width: 80px;
+            height: 30px;
+            padding: 4px;
+            font-size: 12px;
+            background-color: #e60073;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>Employee Management System</header>
+
+    <!-- REGISTER -->
+    <div class="container" id="registerSection">
+        <h3>Admin Register</h3>
+        <input type="text" id="regName" placeholder="Admin Name">
+        <input type="email" id="regEmail" placeholder="Email">
+        <input type="password" id="regPass" placeholder="Password">
+        <button onclick="register()">Sign Up</button>
+        <p>Already have account?
+            <a href="#" onclick="showLogin()">Login</a>
+        </p>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="container hidden" id="loginSection">
+        <h3>Admin Login</h3>
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPass" placeholder="Password">
+        <button onclick="login()">Login</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="container hidden" id="dashboard">
+
+        <div class="top-bar">
+            <h3 id="welcomeText">Welcome Admin</h3>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <h4>Add / Update Employee</h4>
+
+        <input type="text" id="empId" placeholder="Employee ID">
+        <input type="text" id="empName" placeholder="Name">
+        <input type="email" id="email" placeholder="Email">
+        <input type="text" id="dept" placeholder="Department">
+        <input type="text" id="desig" placeholder="Designation">
+        <input type="number" id="salary" placeholder="Salary">
+
+        <button onclick="addEmployee()">add Employee</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Dept</th>
+                    <th>Desig</th>
+                    <th>Salary</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="employeeList"></tbody>
+        </table>
+
+    </div>
+
+    <script>
+
+        // REGISTER
+        function register() {
+            let admin = {
+                name: document.getElementById("regName").value,
+                email: document.getElementById("regEmail").value,
+                pass: document.getElementById("regPass").value
+            };
+
+            localStorage.setItem("admin", JSON.stringify(admin));
+            alert("Registered Successfully!");
+            showLogin();
+        }
+
+        // SHOW LOGIN
+        function showLogin() {
+            document.getElementById("registerSection").classList.add("hidden");
+            document.getElementById("loginSection").classList.remove("hidden");
+        }
+
+        // LOGIN
+        function login() {
+            let savedAdmin = JSON.parse(localStorage.getItem("admin"));
+            let email = document.getElementById("loginEmail").value;
+            let pass = document.getElementById("loginPass").value;
+
+            if (savedAdmin && savedAdmin.email === email && savedAdmin.pass === pass) {
+
+                document.getElementById("loginSection").classList.add("hidden");
+                document.getElementById("dashboard").classList.remove("hidden");
+
+                displayEmployees();
+
+            } else {
+                alert("Invalid Login!");
+            }
+        }
+
+        // LOGOUT
+        function logout() {
+            document.getElementById("dashboard").classList.add("hidden");
+            document.getElementById("loginSection").classList.remove("hidden");
+        }
+
+        // EMPLOYEE STORAGE
+        let employees = JSON.parse(localStorage.getItem("employees")) || [];
+        let editIndex = -1;
+
+        function saveData() {
+            localStorage.setItem("employees", JSON.stringify(employees));
+        }
+
+        function displayEmployees() {
+            let list = document.getElementById("employeeList");
+            list.innerHTML = "";
+
+            employees.forEach((emp, index) => {
+                list.innerHTML += `
+        <tr>
+        <td>${emp.empId}</td>
+        <td>${emp.name}</td>
+        <td>${emp.email}</td>
+        <td>${emp.dept}</td>
+        <td>${emp.desig}</td>
+        <td>${emp.salary}</td>
+        <td>
+            <button onclick="editEmployee(${index})">Edit</button>
+            <button onclick="deleteEmployee(${index})">Delete</button>
+        </td>
+        </tr>`;
+            });
+        }
+
+        function addEmployee() {
+
+            let emp = {
+                empId: document.getElementById("empId").value,
+                name: document.getElementById("empName").value,
+                email: document.getElementById("email").value,
+                dept: document.getElementById("dept").value,
+                desig: document.getElementById("desig").value,
+                salary: document.getElementById("salary").value
+            };
+
+            if (editIndex === -1) {
+                employees.push(emp); // Add
+            } else {
+                employees[editIndex] = emp; // Update
+                editIndex = -1;
+            }
+
+            saveData();
+            displayEmployees();
+
+            document.getElementById("empId").value = "";
+            document.getElementById("empName").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("dept").value = "";
+            document.getElementById("desig").value = "";
+            document.getElementById("salary").value = "";
+        }
+
+        function editEmployee(index) {
+
+            let emp = employees[index];
+
+            document.getElementById("empId").value = emp.empId;
+            document.getElementById("empName").value = emp.name;
+            document.getElementById("email").value = emp.email;
+            document.getElementById("dept").value = emp.dept;
+            document.getElementById("desig").value = emp.desig;
+            document.getElementById("salary").value = emp.salary;
+
+            editIndex = index;
+        }
+
+        function deleteEmployee(index) {
+            employees.splice(index, 1);
+            saveData();
+            displayEmployees();
+        }
+
+    </script>
+
+</body>
+
+</html>
